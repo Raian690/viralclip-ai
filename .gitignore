@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# App data: uploaded videos, downloads, rendered clips, accounts database, caches
+data/
+*.db
+*.sqlite3
+
+# Media files (never commit videos or audio)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4v
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.aac
+
+# Logs
+*.log
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# JavaScript tooling (not used today, kept out just in case)
+node_modules/

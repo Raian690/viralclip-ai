@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViralClip AI · Turn long videos and streams into viral shorts</title>
+<meta name="description" content="ViralClip AI finds the best moments in your videos and live streams and turns them into captioned, hooked, vertical shorts you can edit line by line.">
+<meta name="theme-color" content="#090a12">
+<meta property="og:title" content="ViralClip AI"><meta property="og:description" content="Long videos and streams in, captioned vertical shorts out.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%23ff5fa8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 10l7 13 7-13' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="nav2">
+  <div class="brand"><div class="mark">V</div><b>viralclip</b></div>
+  <nav class="tabs"><button class="on" data-view="gen">Studio</button><button data-view="pub">Publish</button><button data-view="learn">Results</button></nav>
+  <span class="sp"></span>
+  <div class="userbox"><span class="tag" id="healthTag">checking…</span><span class="planpill hidden" id="planPill"></span><button class="ghost small hidden" id="logoutBtn" aria-label="Sign out">Sign out</button></div>
+  <button class="ghost small" id="newBtn" aria-label="Start a new project">+ New project</button>
+</header>
+<div class="auth hidden" id="authBox"><div class="box">
+  <div class="eyebrow">ViralClip AI</div><h2 id="authTitle">Welcome back</h2>
+  <div class="muted small" id="authSub">Sign in to see your clips.</div>
+  <input id="authEmail" type="text" placeholder="Email" autocomplete="email"><input id="authPw" type="password" placeholder="Password (8+ characters)" autocomplete="current-password">
+  <div class="err small hidden" id="authErr" style="margin-top:8px"></div>
+  <button class="primary" id="authGo">Sign in</button>
+  <div class="muted small" style="text-align:center;margin-top:12px"><a href="#" id="authSwap">New here? Create an account</a></div>
+</div></div>
+
+<div class="workspace">
+      <section class="card hidden" id="healthCard">
+        <h2>Setup check: something needs fixing</h2>
+        <div id="healthRows"></div>
+      </section>
+
+      <div class="view on" id="view-gen">
+        <div class="hero">
+          <span class="eyebrow">✦ AI clip studio</span>
+          <h1>Turn streams and videos into <span class="grad">viral shorts</span></h1>
+          <p>Paste a link or upload a video. Get captioned, hooked, vertical clips, then fine-tune every one in the editor.</p>
+          <div class="featrow"><span>Highlight detection</span><span>Animated captions</span><span>Hook text</span><span>Line-by-line subtitle editor</span><span>Live stream clipping</span></div>
+        </div>
+        <div class="two">
+          <div>
+            <div class="panel source" id="srcPanel">
+              <div class="panel-h"><div class="mono">choose your source</div>
+                <div class="seg" style="margin-left:auto"><button class="on" data-src="up">upload</button><button data-src="link">paste link</button></div></div>
+
+              <section id="uploadCard">
+                <div class="drop" id="drop">
+                  <div><b>Click to choose a video</b> or drag it here</div>
+                  <div class="small" style="margin-top:4px">MP4, MOV, MKV, WebM · any length</div>
+                  <input type="file" id="file" accept="video/*,.mkv" hidden>
+                </div>
+                <div id="uploadErr" class="err hidden" style="margin-top:12px"></div>
+              </section>
+
+              <section id="linkCard" class="hidden">
+                <div class="muted small">A <b>live stream</b> is watched and a clip is cut when the audio, the action or the chat spikes. An
+                  <b>existing video</b> is downloaded (with its chat replay, if it has one) and the best clips are made. Public content only.</div>
+                <input id="lUrl" type="url" placeholder="https://www.twitch.tv/channel  ·  https://youtube.com/watch?v=…" style="width:100%;margin-top:12px">
+                <div class="options">
+                  <label><input id="lAuto" type="checkbox"> Edit new clips automatically</label>
+                </div>
+                <details style="margin-top:6px"><summary class="muted small">more options</summary>
+                  <div class="options">
+                    <label>Audio shift (ms) <input id="lShift" type="number" value="375" step="50" min="-2000" max="2000" style="width:90px"></label>
+                    <span class="muted small">+ = sound later, − = sound earlier. Use it when the sound is out of sync.</span>
+                    <label>Video quality <select id="lQuality"><option value="best" selected>Best available</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label>
+                    <label>Sensitivity <select id="lSens"><option value="low">Low (fewer, stronger)</option><option value="medium" selected>Medium</option><option value="high">High (more clips)</option></select></label>
+                    <label>Max clips total <input type="number" id="lTop" min="1" max="30" value="15"></label>
+                    <label>Max per video <input type="number" id="lPer" min="1" max="20" value="12"></label>
+                  </div>
+                  <div class="options">
+                    <label><input type="checkbox" id="lCaps" checked> Captions</label>
+                    <label><input type="checkbox" id="lTitle" checked> Auto hook</label>
+                    <label><input type="checkbox" id="lZoom" checked> Smart zoom</label>
+                    <label><input type="checkbox" id="lSfx" checked> Sound effects</label>
+                    <label><input type="checkbox" id="lClean" checked> Audio cleanup</label>
+                    <label><input type="checkbox" id="lColors" checked> Match colours to video</label>
+                    <label>Style <select id="lStyle"><option value="auto" selected>Auto (match the vibe)</option><option value="viral_pop">Viral Pop</option>
+                      <option value="streamer">Streamer</option><option value="hype">Hype</option><option value="gaming">Gaming</option>
+                      <option value="chill">Chill</option><option value="clean">Clean</option><option value="story">Story</option>
+                      <option value="cinematic">Cinematic</option></select></label>
+                  </div>
+                </details>
+                <div class="muted small" style="margin-top:8px">Live clips are cut first and wait for you. Nothing is captioned or edited until you press <b>send to edit</b>.</div>
+                <div class="options"><label><input type="checkbox" id="lRights"> I have the right to clip this content (my channel, or the owner allows clipping)</label></div>
+                <div class="options"><button class="primary" id="lGo">Get clips →</button></div>
+                <div id="lErr" class="err hidden" style="margin-top:12px"></div>
+              </section>
+            </div>
+
+            <div class="panel hidden" id="progressCard">
+              <div class="panel-h"><h2 id="progTitle">live analysis</h2><span class="tag hot" id="progTag">working</span></div>
+              <div class="bar"><i id="barFill"></i></div>
+              <div class="muted" id="progMsg">Starting…</div>
+              <div id="jobErr" class="err hidden" style="margin-top:12px"></div>
+            </div>
+          </div>
+
+          <!-- ============ right: generated shorts -->
+          <div>
+            <div class="results">
+              <div class="panel-h"><h2>Your clips</h2><span class="tag" id="clipCount">0 clips</span></div>
+
+              <section class="hidden" id="momentsCard">
+                <div id="warning" class="warn hidden"></div>
+                <div class="mono" id="momentsSub" style="margin-bottom:10px"></div>
+                <div class="layout">
+                  <div>
+                    <video id="player" controls preload="metadata"></video>
+                    <div class="muted small" style="margin-top:8px">Press “preview” on a moment to watch just that part.</div>
+                  </div>
+                  <div>
+                    <div id="moments"></div>
+                    <div class="options">
+                      <label>Style
+                        <select id="optStyle">
+                          <option value="auto" selected>Auto (match the vibe)</option>
+                          <option value="viral_pop">Viral Pop (big colourful words)</option>
+                          <option value="streamer">Streamer (one word at a time)</option>
+                          <option value="hype">Hype</option>
+                          <option value="gaming">Gaming</option>
+                          <option value="chill">Chill</option>
+                          <option value="clean">Clean</option>
+                          <option value="story">Story</option>
+                          <option value="cinematic">Cinematic (title only)</option>
+                        </select>
+                      </label>
+                      <label>Layout
+                        <select id="optLayout">
+                          <option value="auto" selected>Auto (find the streamer)</option>
+                          <option value="stack">Streamer on top + gameplay below</option>
+                          <option value="fill">Follow the speaker's face</option>
+                          <option value="fit">Whole screen (blurred sides)</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div class="options" style="margin-top:0">
+                      <label><input type="checkbox" id="optCaptions" checked> Animated captions</label>
+                      <label><input type="checkbox" id="optTitle" checked> Auto hook</label>
+                      <label><input type="checkbox" id="optZoom" checked> Smart zoom</label>
+                      <label><input type="checkbox" id="optSfx" checked> Sound effects</label>
+                      <label><input type="checkbox" id="optCleanup" checked> Audio cleanup</label>
+                      <label><input type="checkbox" id="optColors" checked> Match caption colours</label>
+                      <label><input type="checkbox" id="optVertical" checked> Vertical 9:16</label>
+                    </div>
+                    <div class="options"><button class="primary" id="genBtn">Generate selected clips →</button></div>
+                    <div class="muted small">The score estimates how well a moment fits patterns that tend to hold attention. It is a guide for picking clips, <b>not a prediction of views</b>.</div>
+                  </div>
+                </div>
+              </section>
+
+              <div id="clipsCard" class="hidden"><div id="clips"></div></div>
+
+              <div id="lLive">
+                <div id="liveBox"></div>
+                <div id="batchBox" class="hidden"><div id="bHead"></div><div id="bClips"></div><div id="bFoot"></div></div>
+              </div>
+              <div id="emptyMsg" class="how">
+                <div class="step"><i>1</i><b>Add a video</b><span>Upload a file or paste a YouTube or Twitch link, live or not.</span></div>
+                <div class="step"><i>2</i><b>Pick the moments</b><span>Complete events are found with their setup and reaction. You choose which become clips.</span></div>
+                <div class="step"><i>3</i><b>Polish and download</b><span>Fix subtitles line by line, change the hook, reframe or trim, then download.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-pub">
+        <section class="card" id="pubCard">
+          <h2>Publish kit</h2>
+          <div class="muted small">Hooks, titles, SEO description, hashtags, pinned comment and thumbnail text for any game. It only uses what you type here: it never invents events.</div>
+          <div class="pubfind">
+            <select id="pkClip"><option value="">Best moments of the current video</option></select>
+            <button class="ghost" id="pkFind">✨ Watch the video with AI</button><span class="muted small" id="pkFindNote">Process a video in Studio first, then let the AI watch it (picture + speech).</span>
+          </div>
+          <div class="pubform">
+            <label>Game<input id="pkGame" maxlength="80" placeholder="e.g. GTA 6, Minecraft, Valorant"></label>
+            <label>Video type<select id="pkType"><option>Highlights</option><option>Funny moments</option><option>Let's Play</option><option>Challenge</option><option>Guide / tutorial</option><option>Review</option><option>Speedrun</option><option>Short / clip</option><option>Stream highlights</option></select></label>
+            <label class="wide">Streamer / creator (optional)<input id="pkStr" maxlength="80" placeholder="e.g. the channel name; the AI fills it only if a name is visible"></label>
+            <label class="wide">What happens in the video<textarea id="pkSum" rows="4" maxlength="2500" placeholder="Describe the real moments: what you did, what went wrong or right, any funny parts."></textarea></label>
+            <label class="wide">Target audience (optional)<input id="pkAud" maxlength="160" placeholder="e.g. casual players, competitive fans"></label>
+            <button class="primary" id="pkGo">Write my kit</button><span class="muted small" id="pkNote"></span>
+          </div>
+          <div id="pkOut"></div>
+        </section>
+      </div>
+
+      <div class="view" id="view-learn">
+        <section class="card" id="perfCard">
+          <h2>Learn from real results</h2>
+          <div class="muted small">After you post a clip, tell the app how it did. With enough clips it checks which signals actually
+            predicted <b>retention</b> (YouTube's “stayed to watch” and “average percentage viewed”) on <i>your</i> channel and adjusts the
+            score a little. It never uses raw views to adjust anything, and a good score never guarantees views.</div>
+          <div class="options">
+            <label>Import CSV <input type="file" id="pCsv" accept=".csv"></label>
+            <button class="ghost" id="pLearn">Re-run learning</button>
+            <button class="ghost" id="pReset">Reset to defaults</button>
+          </div>
+          <div class="muted small">CSV columns: <code>clip_id</code> (from the zip's clips.csv) or <code>title</code>, plus any of <code>views</code>,
+            <code>stayed to watch</code>, <code>average percentage viewed</code>.</div>
+          <div id="pMsg" class="warn hidden" style="margin-top:12px"></div>
+          <div id="pInsight" style="margin-top:12px"></div>
+          <div id="pClips" style="margin-top:12px"></div>
+        </section>
+      </div>
+</div>
+<footer class="foot2"><span>ViralClip AI</span><span class="dotsep">·</span><span>Only clip content you own or have permission to use.</span><span class="dotsep">·</span><span>Subtitles come from speech recognition, so check them before posting.</span></footer>
+<div id="lPlayers" class="hidden"></div>
+
+<script src="/editor.js"></script>
+<script>
+const INTRO_CHOICES = {zoom: "Intro: zoom punch", flash: "Intro: blur + white-out", none: "Intro: none"};
+const ANIM_CHOICES = {type: "Captions: typewriter", single: "Captions: one big word", glow: "Captions: glow-in", lines: "Captions: two lines"};
+const FONT_CHOICES = {montserrat: "Font: Montserrat", archivo: "Font: Archivo Heavy", oswald: "Font: Oswald"};
+let pickIntro = "zoom", pickAnim = "type", pickFont = "montserrat", pickCam = "auto", pickDelay = "auto", pickRes = "1440";
+const RES_CHOICES = {"1440": "Size: 1440p", "2160": "Size: 4K (slow)", "1080": "Size: 1080p"};
+const DELAY_CHOICES = {auto: "Captions: auto-sync", "0": "Captions: no delay", "0.15": "Captions: +0.15 s", "0.3": "Captions: +0.3 s", "0.5": "Captions: +0.5 s", "0.8": "Captions: +0.8 s"};
+const CAM_CHOICES = {auto: "Streamer cam: find it", "top-left": "Cam: top-left", "top-right": "Cam: top-right", "bottom-left": "Cam: bottom-left", "bottom-right": "Cam: bottom-right"};
+const $ = (id) => document.getElementById(id);
+let job = null, pollTimer = null, previewEnd = null;
+const selected = new Set();
+let momentsRendered = false;
+
+const fmt = (s) => { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+
+// ---------------------------------------------------------------- shell: views, source tabs, health
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "view-" + b.dataset.view));
+});
+document.querySelectorAll("[data-src]").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("[data-src]").forEach((x) => x.classList.toggle("on", x === b));
+  $("uploadCard").classList.toggle("hidden", b.dataset.src !== "up");
+  $("linkCard").classList.toggle("hidden", b.dataset.src !== "link");
+});
+$("newBtn").onclick = () => location.reload();
+
+// ---------------------------------------------------------------- accounts (only when the server runs with VIRALCLIP_AUTH=1)
+let authMode = "login";
+function showAuth(mode) {
+  authMode = mode; $("authBox").classList.remove("hidden");
+  $("authTitle").textContent = mode === "login" ? "Welcome back" : "Create your account";
+  $("authSub").textContent = mode === "login" ? "Sign in to see your clips." : "Free plan: 10 clips a month, no card needed.";
+  $("authGo").textContent = mode === "login" ? "Sign in" : "Create account";
+  $("authSwap").textContent = mode === "login" ? "New here? Create an account" : "Have an account? Sign in";
+  $("authPw").autocomplete = mode === "login" ? "current-password" : "new-password";
+}
+$("authSwap").onclick = (e) => { e.preventDefault(); showAuth(authMode === "login" ? "signup" : "login"); };
+$("authGo").onclick = async () => {
+  $("authErr").classList.add("hidden");
+  const r = await fetch(`/api/auth/${authMode}`, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({email: $("authEmail").value, password: $("authPw").value})});
+  if (r.ok) return location.reload();
+  const d = await r.json().catch(() => ({})); $("authErr").textContent = d.detail || "That did not work"; $("authErr").classList.remove("hidden");
+};
+$("authPw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("authGo").click(); });
+$("logoutBtn").onclick = async () => { await fetch("/api/auth/logout", {method: "POST"}); location.reload(); };
+fetch("/api/auth/me").then(async (r) => {
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) return showAuth("login");
+  if (d.auth) {
+    $("planPill").textContent = `${d.plan_label} · ${d.remaining} of ${d.limits.clips_month} clips left`;
+    $("planPill").classList.remove("hidden"); $("logoutBtn").classList.remove("hidden");
+  }
+}).catch(() => {});
+const hideEmpty = () => $("emptyMsg").classList.add("hidden");
+fetch("/api/health").then((r) => r.json()).then((h) => {
+  $("healthTag").textContent = h.ok ? "all systems ready" : "setup needs fixing"; $("healthTag").classList.toggle("ok", !!h.ok);
+  if (h.ok) return;
+  $("healthCard").classList.remove("hidden");
+  $("healthRows").innerHTML = h.rows.filter((r) => !r.ok).map((r) =>
+    `<div class="err" style="margin-bottom:8px"><b>${esc(r.name)}: missing.</b> ${esc(r.fix)}</div>`).join("");
+}).catch(() => { $("healthTag").textContent = "offline"; });
+
+// a clip got edited in the editor: keep the right poller alive so the card shows the new state
+document.addEventListener("clip-edit", (e) => {
+  if (job && job.id === e.detail.jobId) startPolling();
+  if (window.__resumeBatch) window.__resumeBatch();
+});
+
+// ---------------------------------------------------------------- upload
+// ---------------------------------------------------------------- upload
+const drop = $("drop"), fileInput = $("file");
+drop.onclick = () => fileInput.click();
+fileInput.onchange = () => fileInput.files[0] && upload(fileInput.files[0]);
+["dragover", "dragenter"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (ev) => ev.dataTransfer.files[0] && upload(ev.dataTransfer.files[0]));
+
+function upload(file) {
+  $("uploadErr").classList.add("hidden");
+  $("progressCard").classList.remove("hidden"); hideEmpty();
+  $("momentsCard").classList.add("hidden");
+  $("clipsCard").classList.add("hidden");
+  $("jobErr").classList.add("hidden");
+  $("progTitle").textContent = "uploading";
+  momentsRendered = false; selected.clear();
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/jobs");
+  xhr.upload.onprogress = (e) => {
+    if (!e.lengthComputable) return;
+    const pct = Math.round((e.loaded / e.total) * 100);
+    $("barFill").style.width = pct + "%";
+    $("progMsg").textContent = `Uploading ${file.name}… ${pct}%`;
+  };
+  xhr.onload = () => {
+    let body = {};
+    try { body = JSON.parse(xhr.responseText); } catch (_) {}
+    if (xhr.status >= 200 && xhr.status < 300) {
+      job = body; $("progTitle").textContent = "live analysis"; startPolling();
+    } else {
+      $("progressCard").classList.add("hidden");
+      $("uploadErr").textContent = body.detail || "Upload failed.";
+      $("uploadErr").classList.remove("hidden");
+    }
+  };
+  xhr.onerror = () => {
+    $("progressCard").classList.add("hidden");
+    $("uploadErr").textContent = "Could not reach the server. Is it still running?";
+    $("uploadErr").classList.remove("hidden");
+  };
+  const fd = new FormData(); fd.append("file", file); xhr.send(fd);
+}
+
+// ---------------------------------------------------------------- polling
+function startPolling() { clearInterval(pollTimer); pollTimer = setInterval(poll, 1000); poll(); }
+
+async function poll() {
+  const r = await fetch(`/api/jobs/${job.id}`);
+  if (!r.ok) return;
+  job = await r.json();
+  render();
+  const rendering = Object.values(job.clips).some((c) => c.status === "queued" || c.status === "rendering" || c.editing);
+  if ((job.status === "ready" || job.status === "error") && !rendering) clearInterval(pollTimer);
+}
+
+function render() {
+  if (job.status === "analyzing") {
+    $("barFill").style.width = job.progress + "%";
+    $("progMsg").textContent = job.message + "… " + job.progress + "%";
+  }
+  if (job.status === "error") {
+    $("jobErr").textContent = "Something went wrong: " + job.error;
+    $("jobErr").classList.remove("hidden");
+  }
+  if (job.status === "ready") {
+    $("progressCard").classList.add("hidden");
+    $("momentsCard").classList.remove("hidden"); hideEmpty();
+    if (!momentsRendered) renderMoments();
+    renderClips();
+  }
+}
+
+// ---------------------------------------------------------------- moments
+function renderMoments() {
+  momentsRendered = true;
+  $("player").src = `/api/jobs/${job.id}/source`;
+  $("momentsSub").textContent = `${job.moments.length} moments found in ${fmt(job.info.duration)} of video`;
+  if (job.warning) { $("warning").textContent = job.warning; $("warning").classList.remove("hidden"); }
+  else $("warning").classList.add("hidden");
+  job.moments.slice(0, 3).forEach((m) => selected.add(m.id));
+  const box = $("moments"); box.innerHTML = "";
+  for (const m of job.moments) {
+    const el = document.createElement("div");
+    el.className = "moment" + (selected.has(m.id) ? " sel" : "");
+    el.innerHTML = `
+      <input type="checkbox" ${selected.has(m.id) ? "checked" : ""} aria-label="Select moment ${m.rank}">
+      <div class="score" style="--p:${m.score}"><span>${Math.round(m.score)}</span></div>
+      <div>
+        <div class="time">#${m.rank} · ${fmt(m.start)} – ${fmt(m.end)} <span class="muted">(${Math.round(m.duration)}s)</span></div>
+        <div class="chips">${m.reasons.map((r) => `<span class="chip">${esc(r)}</span>`).join("")}</div>
+          ${(m.edits || []).length ? `<div class="muted small">Auto-edited: ${m.edits.map(esc).join(" · ")}</div>` : ""}
+        ${m.preview ? `<div class="preview">“${esc(m.preview)}”</div>` : ""}
+      </div>
+      <button class="ghost">preview</button>`;
+    el.querySelector("input").onchange = (e) => {
+      e.target.checked ? selected.add(m.id) : selected.delete(m.id);
+      el.classList.toggle("sel", e.target.checked);
+    };
+    el.querySelector("button").onclick = () => {
+      const p = $("player"); p.currentTime = m.start; previewEnd = m.end; p.play();
+    };
+    box.appendChild(el);
+  }
+  $("player").ontimeupdate = () => {
+    if (previewEnd !== null && $("player").currentTime >= previewEnd) { $("player").pause(); previewEnd = null; }
+  };
+}
+
+
+// ---------------------------------------------------------------- clips
+$("genBtn").onclick = async () => {
+  if (!selected.size) { ClipCard.toast("Select at least one moment first."); return; }
+  $("genBtn").disabled = true;
+  const r = await fetch(`/api/jobs/${job.id}/clips`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ moment_ids: [...selected], captions: $("optCaptions").checked,
+      vertical: $("optVertical").checked, style: $("optStyle").value, layout: $("optLayout").value,
+      title: $("optTitle").checked, cleanup: $("optCleanup").checked, match_colors: $("optColors").checked,
+      sfx: $("optSfx").checked, zoom: $("optZoom").checked }),
+  });
+  $("genBtn").disabled = false;
+  if (!r.ok) { ClipCard.toast((await r.json()).detail || "Could not start export."); return; }
+  job = await r.json(); renderClips(); startPolling();
+};
+
+function renderClips() {
+  const entries = Object.entries(job.clips);
+  if (!entries.length) return;
+  $("clipsCard").classList.remove("hidden"); hideEmpty();
+  $("clipCount").textContent = `${entries.length} clip${entries.length > 1 ? "s" : ""}`;
+  const items = entries.map(([mid, c]) => {
+    const m = job.moments.find((x) => x.id === mid) || {};
+    const base = `/api/jobs/${job.id}/clips/${mid}.mp4`;
+    const d = { jid: job.id, mid, status: c.status, error: c.error, label: `Clip ${m.rank ?? mid}`, score: m.score,
+      seconds: m.end != null ? m.end - m.start : null, title: c.title, desc: c.description, hashtags: c.hashtags, hook: c.hook,
+      style: c.style_label, editing: c.editing, editError: c.edit_error, checks: c.checks,
+      waitText: c.status === "rendering" ? "Rendering…" : "Waiting…",
+      note: !c.captions_applied && c.note ? c.note : "" };
+    if (c.status === "done") { d.url = `${base}?v=${c.version}`; d.dl = `${base}?download=true`; }
+    return { key: mid, sig: JSON.stringify(d), html: ClipCard.html(d) };
+  });
+  ClipCard.sync($("clips"), items);
+}
+</script>
+
+<script>
+// ====================================================================== learn from real results
+(() => {
+  const say = (t) => { $("pMsg").textContent = t; $("pMsg").classList.toggle("hidden", !t); };
+  const table = (title, rows) => rows && rows.length ? `<div class="muted small" style="margin-top:8px"><b>${title}</b> (average retention, clips)</div>` +
+    rows.map((r) => `<div class="small">${esc(r.name)}: ${r.avg_retention}% · ${r.clips} clip${r.clips > 1 ? "s" : ""}${r.reliable ? "" : " <span class='muted'>(too few to trust)</span>"}</div>`).join("") : "";
+  function show(o) {
+    const i = o.insights || o;
+    $("pInsight").innerHTML = `<div><b>${esc(i.headline || "")}</b></div>
+      ${i.factors && Object.keys(i.factors).length ? `<div class="small muted">Weight changes: ${Object.entries(i.factors).map(([k, v]) => `${k} ×${v}`).join(", ")}${o.learned_active ? " (active)" : ""}</div>` : ""}
+      ${table("By style", i.tables && i.tables.style)}${table("By layout", i.tables && i.tables.layout)}${table("By length", i.tables && i.tables.length)}
+      <ul class="small muted">${(i.caveats || []).map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
+    if (o.clips) {
+      $("pClips").innerHTML = o.clips.length ? `<div class="muted small"><b>Your exported clips</b> — type real numbers (from YouTube Studio) and press Save</div>` +
+        o.clips.slice(0, 30).map((c) => `<div class="vrow" style="grid-template-columns:1fr 70px 70px 70px 70px">
+          <div><b>${esc(c.clip_id)}</b> <span class="small">${esc(c.title || "")}</span><div class="muted small">score ${c.score ?? "?"} · ${esc(c.style || "")}</div></div>
+          <input type="number" placeholder="views" data-k="views" data-id="${c.clip_id}" value="${(c.perf || {}).views ?? ""}">
+          <input type="number" placeholder="stayed %" data-k="stayed" data-id="${c.clip_id}" value="${(c.perf || {}).stayed ?? ""}">
+          <input type="number" placeholder="avg view %" data-k="apv" data-id="${c.clip_id}" value="${(c.perf || {}).apv ?? ""}">
+          <button class="ghost small" data-save="${c.clip_id}">Save</button></div>`).join("")
+        : '<div class="muted small">Clips you export will be listed here.</div>';
+      $("pClips").querySelectorAll("[data-save]").forEach((b) => b.onclick = async () => {
+        const id = b.dataset.save, body = {};
+        $("pClips").querySelectorAll(`input[data-id="${id}"]`).forEach((inp) => { if (inp.value !== "") body[inp.dataset.k] = +inp.value; });
+        const r = await fetch(`/api/performance/${id}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+        say(r.ok ? "Saved." : "Could not save: " + ((await r.json()).detail || r.status)); load();
+      });
+    }
+  }
+  async function load() { try { show(await (await fetch("/api/performance")).json()); } catch (_) {} }
+  $("pCsv").onchange = async () => {
+    const f = $("pCsv").files[0]; if (!f) return;
+    const fd = new FormData(); fd.append("file", f);
+    const r = await fetch("/api/performance/import", {method: "POST", body: fd}); const j = await r.json();
+    say(r.ok ? `Matched ${j.matched} of ${j.rows} rows.${j.unmatched.length ? " Not matched: " + j.unmatched.join(", ") : ""}` : (j.detail || "Import failed"));
+    $("pCsv").value = ""; load();
+  };
+  $("pLearn").onclick = async () => { await fetch("/api/performance/learn", {method: "POST"}); say("Learning re-run."); load(); };
+  $("pReset").onclick = async () => { await fetch("/api/performance/reset", {method: "POST"}); say("Weights reset to the research-based defaults."); load(); };
+  load();
+})();
+</script>
+
+<script>
+// ====================================================================== paste a link: live streams + whole videos
+window.delBatchClip = async (bid, jid, mid) => {
+  if (!(await ClipCard.confirm("Delete this clip?", "Its file is removed and cannot be undone.", "Delete"))) return false;
+  const r = await fetch(`/api/batches/${bid}/clips/${jid}/${mid}/delete`, {method: "POST"});
+  if (!r.ok) { ClipCard.toast((await r.json().catch(() => ({}))).detail || "Could not delete this clip"); return false; }
+  return true;
+};
+(() => {
+  const err = (t) => { $("lErr").textContent = t; $("lErr").classList.toggle("hidden", !t); };
+  const bar = (label, v) => `<div><div class="mono">${label}</div><div class="bar"><i style="width:${Math.round((v || 0) * 100)}%"></i></div></div>`;
+  const STAGE = {cutting: "cutting…", raw: "cut · waiting for your review", analyzing: "analysing…",
+    editing: "editing (captions, sound, framing)", done: "edited ✓", error: "failed"};
+  let timer = null, batchTimer = null, batchId = null;
+
+  const post = async (url) => {
+    const r = await fetch(url, {method: "POST"});
+    if (!r.ok) ClipCard.toast((await r.json().catch(() => ({}))).detail || "That did not work");
+    return r.ok;
+  };
+  document.addEventListener("change", (e) => { if (e.target.matches("select[data-pickfont]")) pickFont = e.target.value; if (e.target.matches("select[data-pickanim]")) pickAnim = e.target.value; if (e.target.matches("select[data-pickintro]")) pickIntro = e.target.value; if (e.target.matches("select[data-pickcam]")) pickCam = e.target.value; if (e.target.matches("select[data-pickdelay]")) pickDelay = e.target.value; if (e.target.matches("select[data-pickres]")) pickRes = e.target.value; });
+
+  $("lGo").onclick = async () => {
+    err("");
+    const body = {url: $("lUrl").value.trim(), confirm_rights: $("lRights").checked, sensitivity: $("lSens").value,
+      audio_shift_ms: Math.max(-2000, Math.min(2000, Math.round(+$("lShift").value || 0))), quality: $("lQuality").value, auto_edit: $("lAuto").checked,
+      top_n: +$("lTop").value || 15, per_video: +$("lPer").value || 12, style: $("lStyle").value,
+      captions: $("lCaps").checked, title: $("lTitle").checked, zoom: $("lZoom").checked, sfx: $("lSfx").checked,
+      cleanup: $("lClean").checked, match_colors: $("lColors").checked, vertical: true, layout: "auto"};
+    if (!body.url) return err("Paste a link first.");
+    if (!body.confirm_rights) return err("Tick the box to confirm you have the right to clip this content.");
+    $("lGo").disabled = true;
+    try {
+      const r = await fetch("/api/links", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.detail || "Could not use that link");
+      hideEmpty();
+      if (j.kind === "video") followBatch(j.batch.id); else startLive();
+    } catch (e) { err(e.message); }
+    finally { $("lGo").disabled = false; }
+  };
+
+  // every button inside the live and batch cards (the cards are only redrawn when they change)
+  $("lLive").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]");
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+    if (d.act === "clipnow") await post(`/api/live/${d.mid}/clip-now`);
+    if (d.act === "edit") {     // use the picks that are set right now
+      const r = await fetch(`/api/live/${d.mid}/clips/${d.cid}/edit`, {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({style: $("lStyle").value, font: pickFont, anim: pickAnim, intro: pickIntro, cam: pickCam, caption_delay: pickDelay === "auto" ? null : +pickDelay, out_width: +pickRes})});
+      if (!r.ok) ClipCard.toast((await r.json().catch(() => ({}))).detail || "That did not work");
+    }
+    if (d.act === "stop") { if (await ClipCard.confirm("Stop watching this stream?", "Clips already cut are kept.", "Stop")) await post(`/api/live/${d.mid}/stop`); }
+    if (d.act === "remove") await post(`/api/live/${d.mid}/remove`);
+    if (d.act === "delete") {
+      if (!(await ClipCard.confirm("Delete this clip?", "Its files are removed and cannot be undone.", "Delete"))) return;
+      await post(`/api/live/${d.mid}/clips/${d.cid}/delete`);
+    }
+    if (d.act === "bdelete") await window.delBatchClip(d.bid, d.jid, d.mid);
+    pollLive(); if (batchId) tickBatch();
+  });
+
+  let lastClipCount = null;
+  function alertNewClip() {                      // a short beep (and a pop-up if you allowed notifications)
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)(), o = ac.createOscillator(), g = ac.createGain();
+      o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.08; o.start(); o.stop(ac.currentTime + 0.18);
+    } catch (_) {}
+    try {
+      if ("Notification" in window && Notification.permission === "granted") new Notification("ViralClip AI", {body: "A new clip was cut."});
+      else if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+    } catch (_) {}
+  }
+  function startLive() { clearInterval(timer); clearInterval(batchTimer); batchId = null; $("batchBox").classList.add("hidden"); timer = setInterval(pollLive, 2000); pollLive(); }
+
+  const pickSelect = (attr, title, choices, cur) => `<select class="small" ${attr}="1" title="${title}">${Object.entries(choices).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${v}</option>`).join("")}</select>`;
+
+  function liveCardData(m, c) {
+    const edited = c.status === "done" && c.url;
+    const d = {jid: c.job_id || null, mid: "m1", status: edited || c.raw_url ? "done" : c.status, error: c.error, label: `Clip ${c.id}`, score: c.hot != null ? c.hot * 100 : null,
+      seconds: c.seconds, title: c.title || "", desc: (c.reasons || []).join(" · "), url: edited ? c.url : c.raw_url, dl: edited ? c.download_url : c.raw_url,
+      style: edited ? c.style_label : "raw · not edited", editing: false,
+      waitText: c.status === "cutting" ? `cutting… ${Math.max(0, Math.round(Date.now() / 1000 - c.created))} s so far (high quality takes a little while)` : (STAGE[c.status] || c.status),
+      note: [c.audio === false ? "No audio in this clip: the stream sent no sound for this part." : "",
+             c.layout && c.layout !== "stack" && edited ? "Streamer cam not found, so the whole screen is shown. Open “reframing” to pick where the cam is." : "",
+             c.caption_note ? "No captions: " + c.caption_note : ""].filter(Boolean).join(" "),
+      actions: []};
+    if (!edited) d.jid = null;                                   // the editor works on edited clips
+    if (c.status === "analyzing" || c.status === "editing") { d.status = c.status; d.url = null; }
+    if (c.can_edit) d.actions.push({act: "edit", label: "send to edit", data: {mid: m.id, cid: c.id}});
+    d.actions.push({act: "delete", label: "delete", disabled: !!c.busy, data: {mid: m.id, cid: c.id}});
+    return d;
+  }
+
+  async function pollLive() {
+    let list; try { list = await (await fetch("/api/live")).json(); } catch (_) { return; }
+    const box = $("liveBox");
+    if (!list.length) { box.innerHTML = ""; return; }
+    hideEmpty();
+    const total = list.reduce((n, m) => n + m.clips.length, 0);
+    if (lastClipCount !== null && total > lastClipCount) alertNewClip();
+    lastClipCount = total;
+    if (!batchId) $("clipCount").textContent = `${total} clip${total === 1 ? "" : "s"}`;
+    const ids = new Set(list.map((m) => m.id));
+    [...box.children].forEach((el) => { if (!ids.has(el.dataset.mon)) el.remove(); });
+    for (const m of list) {
+      let el = box.querySelector(`[data-mon="${m.id}"]`);
+      if (!el) { el = document.createElement("div"); el.className = "rankrow"; el.dataset.mon = m.id; el.innerHTML = '<div class="mh"></div><div class="mc"></div>'; box.appendChild(el); }
+      const running = m.state === "live" || m.state === "starting";
+      el.querySelector(".mh").innerHTML = `
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <div style="flex:1;min-width:0"><b>${esc(m.title || m.channel)}</b> <span class="pill ${m.state === "live" ? "ready" : m.state === "error" ? "error" : ""}">${esc(m.state)}</span>
+            <div class="muted small">${esc(m.note || "")}${m.error ? " · " + esc(m.error) : ""} · watching ${Math.floor(m.watching_seconds / 60)}m ${m.watching_seconds % 60}s
+              · audio track: ${m.audio_track === true ? "found" : m.audio_track === false ? "NOT found" : "not checked"}${m.audio_ok === false ? " · recorded audio: none" : m.audio_ok === true ? " · recorded audio: yes" : ""}
+              · chat: ${m.chat.available ? "connected (" + m.chat.messages + " messages)" : esc(m.chat.error || "not available (audio + video only)")}</div></div>
+          <div style="display:flex;gap:6px">${running ? `<button class="ghost small" data-act="clipnow" data-mid="${m.id}">cut last 30 s</button><button class="ghost small" data-act="stop" data-mid="${m.id}">stop</button>` : `<button class="ghost small" data-act="remove" data-mid="${m.id}">remove</button>`}</div>
+        </div>
+        <div class="sig">${bar("Audio reaction", m.signals.audio)}${bar("On-screen action", m.signals.motion)}${bar("Chat spike", m.signals.chat)}${bar("Hot score", m.signals.hot)}</div>
+        <details class="small" style="margin:6px 0 10px"><summary class="muted">edit settings used by “send to edit”</summary>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${pickSelect("data-pickintro", "Opening effect", INTRO_CHOICES, pickIntro)}${pickSelect("data-pickanim", "Caption animation", ANIM_CHOICES, pickAnim)}
+            ${pickSelect("data-pickfont", "Caption font", FONT_CHOICES, pickFont)}${pickSelect("data-pickcam", "Where the streamer's cam is", CAM_CHOICES, pickCam)}
+            ${pickSelect("data-pickdelay", "Caption delay", DELAY_CHOICES, pickDelay)}${pickSelect("data-pickres", "Output size", RES_CHOICES, pickRes)}</div></details>
+        <div class="mono" style="margin-bottom:8px">clips · review, send to edit, then fine-tune each one with the editor
+          ${m.clips.some((c) => c.status === "done") ? `<a style="margin-left:10px" href="/api/live/${m.id}/download.zip">⬇ download all (zip)</a>` : ""}</div>
+        ${m.clips.length ? "" : '<div class="muted small">No clips yet. Hot moments will be cut here for you to review.</div>'}`;
+      const items = m.clips.map((c) => { const d = liveCardData(m, c); return {key: c.id, sig: JSON.stringify(d), html: ClipCard.html(d)}; });
+      ClipCard.sync(el.querySelector(".mc"), items);
+    }
+  }
+
+  async function tickBatch() {
+    if (!batchId) return;
+    const id = batchId;
+    let b; try { b = await (await fetch(`/api/batches/${id}`)).json(); } catch (_) { return; }
+    if (!b.id || id !== batchId) return;
+    const done = ["done", "done_with_errors", "error"].includes(b.status);
+    const rendering = b.clips.some((c) => c.editing);
+    $("bHead").innerHTML = `
+      <div style="margin-bottom:10px"><b>${esc(b.message || "")}</b>
+        <div class="bar"><i style="width:${Math.round(b.progress || 0)}%"></i></div>
+        <div class="muted small">${Math.round(b.progress || 0)}% · videos ${b.counts.videos_ready + b.counts.videos_failed}/${b.counts.videos} analysed · clips ${b.counts.clips_done}/${b.counts.clips_total} ready</div>
+        ${b.error ? `<div class="err small" style="margin-top:8px">${esc(b.error)}</div>` : ""}
+        ${b.videos.filter((v) => v.status !== "ready" && v.status !== "error").map((v) => `<div class="small" style="margin-top:6px">${esc(v.filename)} · ${esc(v.message || v.status)} · ${v.progress}%</div>`).join("")}</div>`;
+    $("clipCount").textContent = `${b.clips.length} clip${b.clips.length === 1 ? "" : "s"}`;
+    const items = b.clips.map((c) => {
+      const d = {jid: c.job_id, mid: c.moment_id, status: c.status === "done" ? "done" : c.status, error: c.error, label: `Clip ${c.rank}`, score: c.score,
+        seconds: c.end - c.start, title: c.title, desc: c.description || c.preview, hashtags: c.hashtags, hook: c.hook, style: c.style_label,
+        url: c.url, dl: c.download_url, editing: c.editing, editError: c.edit_error, note: c.ready && c.status === "done" ? "" : "",
+        waitText: c.status === "rendering" ? "Rendering…" : "Waiting…", actions: []};
+      if (c.status === "done" || c.status === "error") d.actions.push({act: "bdelete", label: "delete", data: {bid: id, jid: c.job_id, mid: c.moment_id}});
+      return {key: c.job_id + "/" + c.moment_id, sig: JSON.stringify(d), html: ClipCard.html(d)};
+    });
+    ClipCard.sync($("bClips"), items);
+    $("bFoot").innerHTML = done && b.status !== "error" ? `<div style="margin-top:12px"><a href="/api/batches/${id}/download.zip">⬇ Download all clips (zip)</a></div>` : "";
+    if (done && !rendering) { clearInterval(batchTimer); batchTimer = null; }
+  }
+  function followBatch(id) {
+    clearInterval(timer); clearInterval(batchTimer);
+    batchId = id; $("liveBox").innerHTML = ""; $("batchBox").classList.remove("hidden"); $("bHead").innerHTML = '<div class="muted small">Starting…</div>';
+    $("bClips").innerHTML = "";
+    tickBatch(); batchTimer = setInterval(tickBatch, 1500);
+  }
+  window.__resumeBatch = () => { if (batchId && !batchTimer) batchTimer = setInterval(tickBatch, 1500); };
+  // keep the live list fresh from the moment the page opens (not only after pressing Start)
+  timer = setInterval(pollLive, 2000); pollLive();
+})();
+
+// ---- remember every setting in the live box (and the font / cam / delay picks) so you never set them twice
+(() => {
+  const KEY = "viralclip.settings2";      // (new name: older saved clip counts of 10 / 3 are dropped)
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
+  const fields = [...document.querySelectorAll("#linkCard input[id], #linkCard select[id]")].filter(e => e.id !== "lUrl");
+  fields.forEach(e => {
+    if (!(e.id in saved)) return;
+    if (e.type === "checkbox") e.checked = !!saved[e.id]; else e.value = saved[e.id];
+  });
+  const store = () => {
+    fields.forEach(e => { saved[e.id] = e.type === "checkbox" ? e.checked : e.value; });
+    saved.pickFont = pickFont; saved.pickAnim = pickAnim; saved.pickIntro = pickIntro; saved.pickCam = pickCam; saved.pickDelay = pickDelay; saved.pickRes = pickRes;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {}
+  };
+  if (saved.pickFont in FONT_CHOICES) pickFont = saved.pickFont;
+  if (saved.pickAnim in ANIM_CHOICES) pickAnim = saved.pickAnim;
+  if (saved.pickIntro in INTRO_CHOICES) pickIntro = saved.pickIntro;
+  if (saved.pickCam in CAM_CHOICES) pickCam = saved.pickCam;
+  if (saved.pickDelay in DELAY_CHOICES) pickDelay = saved.pickDelay;
+  if (saved.pickRes in RES_CHOICES) pickRes = saved.pickRes;
+  document.addEventListener("change", () => setTimeout(store, 0));
+})();
+
+// ---------------------------------------------------------------- publish kit
+(() => {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const block = (title, body, copy) => `<div class="pkb"><div class="pkh"><b>${title}</b><button class="ghost small" data-copy="${esc(copy)}">Copy</button></div>${body}</div>`;
+  const list = (a, best) => `<ol>${a.map((x) => `<li${x === best ? ' class="best"' : ""}>${esc(x)}${x === best ? ' <span class="pcur">best</span>' : ""}</li>`).join("")}</ol>`;
+  const fillClips = () => {
+    const sel = $("pkClip"), cur = sel.value; const clips = (job && job.clips) || {};
+    sel.innerHTML = `<option value="">Best moments of the current video</option>` + Object.entries(clips).filter(([, c]) => c.status === "done")
+      .map(([id, c]) => `<option value="${id}">${esc(c.title || id)}</option>`).join("");
+    sel.value = cur;
+  };
+  document.querySelector('[data-view="pub"]').addEventListener("click", fillClips);
+  $("pkFind").onclick = async () => {
+    if (!job) { $("pkFindNote").textContent = "Process a video in Studio first."; return; }
+    const btn = $("pkFind"); btn.disabled = true; $("pkFindNote").textContent = "Watching the video…";
+    try {
+      const r = await fetch("/api/publish-kit/find", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({job_id: job.id, moment_id: $("pkClip").value})});
+      const d = await r.json();
+      if (!r.ok) { $("pkFindNote").textContent = d.detail || "Could not read this video."; return; }
+      if (d.game && !$("pkGame").value.trim()) $("pkGame").value = d.game;
+      if (d.streamer && !$("pkStr").value.trim()) $("pkStr").value = d.streamer;
+      $("pkSum").value = d.summary; if ([...$("pkType").options].some((o) => o.value === d.type || o.text === d.type)) $("pkType").value = d.type;
+      $("pkFindNote").textContent = (d.note || "Found it. Check the game name and the summary, edit if needed, then press Write my kit.");
+    } catch (e) { $("pkFindNote").textContent = "Could not reach the server."; } finally { btn.disabled = false; }
+  };
+  $("pkGo").onclick = async () => {
+    const btn = $("pkGo"); $("pkNote").textContent = "Writing…"; btn.disabled = true;
+    try {
+      const r = await fetch("/api/publish-kit", {method: "POST", headers: {"content-type": "application/json"},
+        body: JSON.stringify({streamer: $("pkStr").value, game: $("pkGame").value, summary: $("pkSum").value, type: $("pkType").value, audience: $("pkAud").value})});
+      const d = await r.json();
+      if (!r.ok) { $("pkNote").textContent = d.detail || "Could not write the kit."; return; }
+      $("pkNote").textContent = d.note || (d.source === "ai" ? "" : "Plain version (add an AI key for polished copy).");
+      $("pkOut").innerHTML =
+        `<div class="pkb best"><b>Best pick</b><div>Hook: ${esc(d.best_hook)}</div><div>Title: ${esc(d.best_title)}</div><div class="muted small">${esc(d.why || "")}</div></div>` +
+        block("5 opening hooks", list(d.hooks, d.best_hook), d.hooks.join("\n")) + block("10 titles", list(d.titles, d.best_title), d.titles.join("\n")) +
+        block("SEO description", `<pre>${esc(d.description)}</pre>`, d.description) + block("Short description", `<pre>${esc(d.short_description)}</pre>`, d.short_description) +
+        block("Hashtags", `<p>${esc(d.hashtags.join(" "))}</p>`, d.hashtags.join(" ")) + block("SEO keywords", `<p>${esc(d.keywords.join(", "))}</p>`, d.keywords.join(", ")) +
+        block("Pinned comment", `<pre>${esc(d.pinned_comment)}</pre>`, d.pinned_comment) + block("Thumbnail text", list(d.thumbnail_text), d.thumbnail_text.join("\n"));
+    } catch (e) { $("pkNote").textContent = "Could not reach the server."; } finally { btn.disabled = false; }
+  };
+  $("pkOut").addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200); }); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+faster-whisper>=1.0.0
+av==18.1.0   # faster-whisper opens audio with metadata_errors=; PyAV 19+ removed it, 18.1.0 has Windows Python 3.14 wheels
+numpy>=1.26
+opencv-python-headless>=4.8,<5
+httpx>=0.27            # optional AI review + HTTP client
+yt-dlp>=2026.10.26
+pytchat>=0.5.5
+chat-downloader>=0.2.8
+# only needed to run the automated tests
+pytest>=8.0
