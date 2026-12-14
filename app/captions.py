@@ -172,7 +172,7 @@ def _typewriter_events(words, st, pos):
         if st.get("halo"):          # pulsing neon halo behind the letters (layer 0), crisp letters on top (layer 1)
             ms = round((end - start) * 1000)
             out.append(f"Dialogue: 0,{_t(start)},{_t(end)},Default,,0,0,0,,{pos}{{\\c{col}\\3c{col}\\bord9\\blur10}}"
-                       f"{_typewriter_text(chunk, st['uppercase'], '&H50&', lambda a: _pulse(start * 1000, ms, from_ms=a, cap=14))}")
+                       f"{_typewriter_text(chunk, st['uppercase'], '&H50&', lambda a, g0=start * 1000, d=ms: _pulse(g0, d, from_ms=a, cap=14))}")
         out.append(f"Dialogue: 1,{_t(start)},{_t(end)},Default,,0,0,0,,{pos}{{\\c{col}}}{_typewriter_text(chunk, st['uppercase'])}")
     return out
 

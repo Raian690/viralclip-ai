@@ -1,0 +1,24 @@
+[project]
+name = "viralclip-ai"
+version = "0.1.0"
+description = "Local web app that turns gaming videos and streams into short vertical clips with captions."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["data", "venv", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+# Style choices this code base makes on purpose (compact one-liners, short names in math code, FastAPI's File()/Form() defaults).
+ignore = ["E501", "E701", "E702", "E731", "E741", "B008", "B904", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/transcribe.py" = ["E402"]   # import placed after the module docstring block on purpose
+"check_link.py" = ["E402"]       # prints the Python / yt-dlp version before importing the app
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -109,7 +109,7 @@ def zoom_graph(src, dst, W, H, top_h, fps):
         g.append(f"[{prev}][s{i}]overlay=x='({W}-w)/2':y='({H}+{spl})/2-h/2':eval=frame[o{i}]")
         prev = f"o{i}"
     # blend in full-resolution planar RGB: in YUV 4:2:0 the chroma planes are half height, so Y would compare wrongly
-    g.append(f"[topc]format=gbrp[tg]")
+    g.append("[topc]format=gbrp[tg]")
     g.append(f"[{prev}]format=gbrp[bg]")
     g.append(f"[tg][bg]blend=all_expr='if(lt(Y,{spl_T}),A,B)',setsar=1,format=yuv420p[intro]")
     g.append(f"[ib]trim=start={L},setpts=PTS-STARTPTS,setsar=1[rest]")

@@ -23,7 +23,8 @@ FastAPI + FFmpeg app that turns gaming videos / streams into vertical captioned 
 - Effects/frames go before the `ass=` filter so captions stay on top.
 - Streamer names: only from visible text or file names, never from faces.
 
-## Tests
+## Tests and lint
+`pip install -r requirements-dev.txt`, then `ruff check .` (config in `pyproject.toml`). CI (`.github/workflows/ci.yml`) runs ruff + the full test suite.
 `python -m pytest tests -q` (~17 min, renders real ffmpeg clips from a synthetic sample). Quick run:
 `python -m pytest tests/test_editor.py -q`. Don't start real background renders inside API tests (monkeypatch `jobs.start_edit`).
 

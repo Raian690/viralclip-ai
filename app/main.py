@@ -465,7 +465,8 @@ def live_raw_clip(mid: str, cid: str, download: bool = False):
 @app.get("/api/live/{mid}/download.zip")
 def live_download_all(mid: str):
     """Every finished (edited) clip of this watch, in one zip."""
-    import zipfile, tempfile
+    import zipfile
+    import tempfile
     m = _live_or_404(mid)
     files = []
     for c in list(m.clips):

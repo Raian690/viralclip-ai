@@ -1,5 +1,7 @@
 # ViralClip AI
 
+[![CI](https://github.com/Raian690/viralclip-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Raian690/viralclip-ai/actions/workflows/ci.yml)
+
 A local web app that turns long gaming videos and streams into short vertical clips with burned-in captions.
 
 You give it a video file or a YouTube/Twitch link. It finds the moments where something happens, cuts them,
@@ -63,7 +65,7 @@ You need:
 - For YouTube links: Deno or Node.js installed (yt-dlp uses it)
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Raian690/viralclip-ai.git
 cd viralclip-ai
 python -m venv venv
 # Windows:      venv\Scripts\activate
@@ -95,12 +97,16 @@ file in the project folder at start-up; real environment variables take priority
 | `VIRALCLIP_LLM_VISION` | `off` | also sends a few still frames per moment |
 | `VIRALCLIP_AUTH` | `0` | `1` turns on sign-in and plans |
 
-### Tests
+### Tests and lint
 
 ```bash
-python -m pytest tests -q                    # full suite, renders real clips, about 15 minutes
+pip install -r requirements-dev.txt          # pytest and ruff on top of the app's packages
+ruff check .                                 # lint
+python -m pytest -q                          # full suite, renders real clips, about 15 minutes
 python -m pytest tests/test_editor.py -q     # editor only, about 1 minute
 ```
+
+The same checks run on GitHub Actions for every push to `main` and every pull request.
 
 ## Limitations
 

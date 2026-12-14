@@ -261,7 +261,8 @@ def test_neon_look_and_background_glow_render(job_with_clip):
     assert c["draft"]["status"] == "done", c["draft"]
     f = jobs.job_dir(jid) / "clips" / c["draft"]["file"]
     assert f.stat().st_size > 1000
-    import os, subprocess
+    import os
+    import subprocess
     out = os.environ.get("NEON_FRAME")
     if out:
         for i, t in enumerate(("2.0", "2.21", "2.42", "2.63")):
@@ -328,7 +329,8 @@ def test_sound_picture_effects_and_frame_render(job_with_clip):
     c = jobs.get(jid)["clips"]["m1"]
     assert c["draft"]["status"] == "done", c["draft"]
     f = jobs.job_dir(jid) / "clips" / c["draft"]["file"]
-    import os, subprocess
+    import os
+    import subprocess
     assert f.stat().st_size > 1000
     out = os.environ.get("FX_FRAME")
     if out:

@@ -1,0 +1,5 @@
+# Keep line endings consistent between Windows and Linux/macOS
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ttf binary
+*.onnx binary
