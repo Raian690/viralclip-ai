@@ -15,7 +15,6 @@ Chat-less streams still work (audio + motion only). Clips are cut only from what
 """
 import csv
 import json
-import re
 import shutil
 import subprocess
 import threading

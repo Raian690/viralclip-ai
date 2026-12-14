@@ -657,7 +657,8 @@ def test_performance_api(tmp_path):
 
 # ---------------------------------------------------------------- motion / reaction bursts / optional AI review
 def test_motion_and_bursts_are_measured(tmp_path):
-    import subprocess, wave
+    import subprocess
+    import wave
     from app import signals
     vid = tmp_path / "m.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=gray:s=320x180:d=6:r=25",
@@ -769,7 +770,9 @@ def test_chat_spike_detector_and_message_weights():
 
 
 def test_irc_parse_and_twitch_reader_against_fake_server():
-    import socket, threading, time as _t
+    import socket
+    import threading
+    import time as _t
     from app import chat as C
     assert C.parse_irc_privmsg(":bob!bob@bob.tmi.twitch.tv PRIVMSG #chan :LUL that was insane") == ("bob", "LUL that was insane")
     assert C.parse_irc_privmsg("PING :tmi.twitch.tv") is None
@@ -823,8 +826,10 @@ def test_youtube_replay_parsing():
 
 def test_live_stream_is_cut_and_edited_on_the_spot(tmp_path, monkeypatch):
     """Simulated live stream: a 34 s file played at real speed. A loud reaction at ~20 s must become a clip."""
-    import subprocess, wave, time as _t
-    from app import config, live, transcribe
+    import subprocess
+    import wave
+    import time as _t
+    from app import live, transcribe
     from tests.sample import fake_transcript_backend
     monkeypatch.setattr(transcribe, "backend", fake_transcript_backend)
     rng = np.random.default_rng(3)
@@ -927,7 +932,8 @@ def test_friendly_link_errors():
 
 def test_live_recorder_combines_separate_video_and_audio(tmp_path):
     """YouTube live streams can come as separate video and audio tracks: the recorder must join them."""
-    import subprocess, time as _t
+    import subprocess
+    import time as _t
     from app import live
     vid = tmp_path / "v.mp4"; aud = tmp_path / "a.wav"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:d=12:r=25",
@@ -1259,7 +1265,8 @@ def test_twitch_style_muxed_stream_counts_as_having_audio(monkeypatch):
 
 
 def test_streamer_only_drops_quiet_and_unsure_speech(tmp_path):
-    import wave, numpy as np
+    import wave
+    import numpy as np
     from app import transcribe
     sr = 16000
     t = np.arange(sr * 12) / sr
@@ -1397,7 +1404,8 @@ def test_youtube_chat_falls_back_when_pytchat_breaks(monkeypatch):
 
 
 def test_auto_caption_delay_measures_how_late_the_voice_is(tmp_path):
-    import wave, numpy as np
+    import wave
+    import numpy as np
     from app import sync
     sr = 16000
     x = np.random.default_rng(0).normal(0, 0.002, sr * 10).astype(np.float32)
@@ -1440,7 +1448,7 @@ def test_default_export_is_1440p_with_gaming_look(sample, tmp_path, monkeypatch)
     monkeypatch.setattr(config, "OUTPUT_WIDTH", 1440)
     info = ffmpeg_utils.probe(sample)
     out = tmp_path / "hq.mp4"
-    r = clipper.export_clip(sample, info, {"segments": []}, 42, 47, out, add_captions=False, vertical=True,
+    clipper.export_clip(sample, info, {"segments": []}, 42, 47, out, add_captions=False, vertical=True,
                             style="gaming", layout_mode="stack", cam="top-left", zoom_on=True)
     got = ffmpeg_utils.probe(out)
     assert (got["width"], got["height"]) == (1440, 2560) and abs(got["duration"] - 5) < 0.5
@@ -1474,7 +1482,7 @@ def test_there_is_no_length_or_size_limit_by_default():
 
 def test_streamer_reaction_beats_a_talky_quiet_stretch():
     import numpy as np
-    from app import analyze, signals
+    from app import analyze
     dur = 200
     emotion = np.zeros(dur, dtype=np.float32)
     emotion[120:127] = 0.9                                         # the streamer loses it at 2:00
@@ -1654,7 +1662,8 @@ def test_important_words_stay_highlighted_in_gaming_captions():
 
 def test_calm_streamer_lines_and_short_phrases_keep_their_captions(tmp_path):
     """Regression: captions went missing when the streamer spoke calmly between screams or said a short hint word."""
-    import wave, numpy as np
+    import wave
+    import numpy as np
     from app import transcribe
     sr = 16000
     x = np.zeros(sr * 16, dtype=np.float32)
@@ -1731,7 +1740,8 @@ def test_caption_animation_choice_reaches_the_export_and_live_edit(monkeypatch):
 
 def test_captions_gap_in_the_middle_of_speech_is_listened_to_again(tmp_path, monkeypatch):
     """Regression (user clip): the last 9 s of speech had no captions. Long holes where the audio is voice-loud get a second listen."""
-    import wave, numpy as np
+    import wave
+    import numpy as np
     from app import transcribe
     sr = 16000
     x = 0.3 * np.sin(2 * np.pi * 200 * np.arange(sr * 20) / sr)
@@ -1755,7 +1765,7 @@ def test_captions_gap_in_the_middle_of_speech_is_listened_to_again(tmp_path, mon
 
 def test_zoom_punch_intro_slides_the_split_and_settles_to_the_normal_frame(sample, tmp_path, monkeypatch):
     """The LUCIA-style opening: the split line starts high and slides down, panels start zoomed and settle."""
-    from app import config, intro, styles
+    from app import config, intro
     monkeypatch.setattr(config, "OUTPUT_WIDTH", 540)
     info = ffmpeg_utils.probe(sample)
     kw = dict(add_captions=False, vertical=True, style="gaming", layout_mode="stack", cam="top-left", zoom_on=False)

@@ -1,6 +1,7 @@
 """Check that chat can be read.  Usage:  py check_chat.py <youtube-or-twitch-live-link>
 Prints every chat message it receives for 30 seconds, and says which reader worked."""
-import sys, time
+import sys
+import time
 from app import chat as chat_mod, links
 
 url = sys.argv[1] if len(sys.argv) > 1 else input("Live link: ").strip()

@@ -76,7 +76,6 @@ def voice_emotion(wav_path, duration) -> np.ndarray:
 
     Rage, hype and screaming all show up as a sustained rise over how this streamer sounds for the last minute,
     so a streamer who is always loud does not count as "excited" all the time."""
-    sr_n = 16000
     with wave.open(str(wav_path), "rb") as w:
         sr = w.getframerate()
         raw = w.readframes(w.getnframes())
